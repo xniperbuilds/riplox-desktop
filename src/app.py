@@ -2489,6 +2489,19 @@ def main() -> None:
     if not dev and not claim_single_instance(raise_window=not link):
         return          # left in the inbox for the copy already running
 
+    # Every engine run inherits this process's working directory, and yt-dlp
+    # writes into it: testing a format ("Testing format ...", which some TikTok
+    # videos need) opens a temp file there. Started from a shortcut, that
+    # directory is the install folder - and under Program Files nobody may
+    # write to it, so those downloads failed with "Permission denied:
+    # C:\Program Files\Riplox\tmpXXXX.tmp" while others worked. The data folder
+    # is always ours to write. Nothing in Riplox resolves a relative path, so
+    # moving here changes nothing else.
+    try:
+        os.chdir(engine.data_dir())
+    except OSError:
+        pass
+
     # A crash can leave a decrypted cookie file or a helper server behind.
     cookies.sweep_temp()
     potoken.kill_orphans()
