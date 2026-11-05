@@ -409,8 +409,6 @@ def make_invite(name: str = "") -> dict:
            f"#k={key}&c={invite['code']}"
            + (f"&l={ip}:{LAN_PORT}" if ip else ""))
 
-    import segno
-    qr = segno.make(url, error="m")
     return {
         "url": url,
         # The same three values as the link, in a form that can be typed or
@@ -419,11 +417,38 @@ def make_invite(name: str = "") -> dict:
         # and it is read in the browser, so the key still never reaches the
         # relay.
         "code": f"{data['room']}.{key}.{invite['code']}",
-        "svg": qr.svg_inline(scale=4, dark="#000000", light="#ffffff",
-                             border=1),
+        "svg": qr_svg(url),
         "expires": invite["expires"],
         "name": invite["name"],
     }
+
+
+def qr_svg(text: str, scale: int = 4) -> str:
+    """
+    A QR code as inline SVG, drawn at its own size and never resized.
+
+    segno's inline SVG has a width and height but no viewBox, so CSS that
+    sets a different size does not shrink it - it crops it. The pairing code
+    used to be drawn at 204px and shown in a 148px box, which cut off its
+    right and bottom edges, finder pattern included, and no camera could read
+    it. Whole pixels per module and the full four-module quiet zone the
+    standard asks for are what a phone needs off a screen.
+    """
+    import segno
+    return segno.make(text, error="m").svg_inline(
+        scale=scale, border=4, dark="#000000", light="#ffffff")
+
+
+def app_download() -> dict:
+    """
+    Where Riplox Send for Android downloads from, and a QR code of it.
+
+    Permanent, unlike a pairing code: it carries nothing secret, so it works
+    with Sharing off and never expires. The relay serves the newest APK at
+    this one address.
+    """
+    url = f"{relay_base()}/app.apk"
+    return {"url": url, "svg": qr_svg(url, scale=5)}
 
 
 def _claim(body: dict) -> bool:
