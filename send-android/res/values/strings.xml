@@ -34,7 +34,16 @@
     <!-- pairing -->
     <string name="pairing_title">Pairing</string>
     <string name="on_your_pc">On your PC</string>
-    <string name="pc_steps">1.  Open Riplox\n2.  Sharing → Show code\n3.  Copy code, and paste it below</string>
+    <string name="pc_steps">1.  Open Riplox\n2.  Sharing → Show code\n3.  Scan it, or Copy code and paste it below</string>
+    <string name="scan">Scan the code on my PC</string>
+
+    <!-- scanning -->
+    <string name="scan_title">Scan the pairing code</string>
+    <string name="scan_hint">Point the camera at the QR code under Sharing → Show code in Riplox.</string>
+    <string name="scan_not_pairing">That QR code is not a pairing code. Use the one from Show code.</string>
+    <string name="scan_cancel">Paste the code instead</string>
+    <string name="camera_denied">Camera access is off, so nothing can be scanned. Paste the code instead - it works the same way.</string>
+    <string name="camera_failed">The camera could not be opened. Paste the code instead.</string>
     <string name="code_hint">room.key.code</string>
     <string name="code_note">The code works once and lasts two minutes. After that it opens nothing, so an old code left in a chat is harmless.</string>
     <string name="pair">Pair with my PC</string>

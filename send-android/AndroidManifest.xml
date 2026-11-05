@@ -8,14 +8,16 @@
   ShareActivity below does, with Theme.NoDisplay and finish() in onCreate.
 
   Every permission below is here for one named reason, and there is nothing
-  for anything else: it cannot read the clipboard, storage, contacts, location
-  or the camera, because it never needs to. (This note used to say INTERNET was
-  the only one, which stopped being true several versions ago.)
+  for anything else: it cannot read the clipboard, storage, contacts or
+  location, because it never needs to. The camera is asked for only when you
+  tap Scan on the pairing screen, and is open only while that screen is.
+  (This note used to say INTERNET was the only one, which stopped being true
+  several versions ago.)
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.xniperbuilds.sendtoriplox"
-    android:versionCode="6"
-    android:versionName="1.0.5">
+    android:versionCode="7"
+    android:versionName="1.0.6">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -29,6 +31,12 @@
          ever installs this same package, and the user still confirms it on
          Android's own screen. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Scanning the pairing QR code off the PC's screen. Asked for at the
+         moment Scan is tapped, never at install; pasting the code works
+         without it. Not required, so a phone with no camera still installs. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <application
         android:label="@string/app_name"
@@ -74,6 +82,14 @@
                 <data android:scheme="riploxsend" android:host="pair" />
             </intent-filter>
         </activity>
+
+        <!-- The pairing QR scanner. Portrait only: the preview is turned by
+             the sensor's mounting angle alone. -->
+        <activity
+            android:name=".ScanActivity"
+            android:exported="false"
+            android:label="@string/scan_title"
+            android:screenOrientation="portrait" />
 
         <!--
           No layout, no window, no transition. The share sheet closes and the

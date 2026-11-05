@@ -63,11 +63,24 @@
                 android:textSize="13sp"
                 android:lineSpacingExtra="4dp" />
 
+            <Button
+                android:id="@+id/scan"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/scan"
+                android:textColor="@color/ink"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textAllCaps="false"
+                android:background="@drawable/btn_ghost"
+                android:stateListAnimator="@null" />
+
             <EditText
                 android:id="@+id/code"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
                 android:hint="@string/code_hint"
                 android:textColor="@color/ink"
                 android:textColorHint="@color/idle"

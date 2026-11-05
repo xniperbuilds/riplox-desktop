@@ -4,9 +4,10 @@ A share-sheet target for Android and nothing else. Share a link from any app
 and the PC running [Riplox Desktop](https://xniperbuilds.com/riplox-desktop/)
 downloads it.
 
-**81 KB.** No libraries, no analytics, no accounts, and one permission —
-`INTERNET`. It cannot read your clipboard, your storage or anything else,
-because it never needs to.
+**137 KB.** One library — ZXing core, to scan the pairing code — and no
+analytics or accounts. It cannot read your clipboard, your storage or anything
+else, because it never needs to. The camera is asked for only when you tap
+Scan on the pairing screen, and is open only while that screen is.
 
 ## Why it exists
 
@@ -42,7 +43,8 @@ and "switched off" are both silence.
 
 ## Pairing
 
-On the PC: **Riplox → Sharing → Show code → Copy code**. Paste it into the app.
+On the PC: **Riplox → Sharing → Show code**. In the app, tap **Scan the code on
+my PC** and point the camera at it — or use **Copy code** and paste it.
 The code lasts two minutes and works once.
 
 The phone generates its own key and sends it sealed inside that first message,
@@ -58,14 +60,17 @@ is a new code, and that should never mean reinstalling the app.
 build.ps1
 ```
 
-aapt2 → javac → d8 → zipalign → apksigner, straight through the SDK tools.
-Four classes and one layout with no dependencies at all; the Android Gradle
-Plugin would download several hundred megabytes of Maven to produce the same
-APK.
+aapt2 → javac → R8 → zipalign → apksigner, straight through the SDK tools.
+One dependency, `libs/zxing-core-3.5.3.jar` (Apache-2.0, see `libs/README.md`),
+which R8 cuts down to the QR reader alone; the Android Gradle Plugin would
+download several hundred megabytes of Maven to produce the same APK.
+
+`tests/PairCodeTest.java` checks what the scanner accepts as a pairing code,
+on a plain JVM — no phone needed.
 
 `build\pack_for_relay.py` then embeds the APK in the relay so the pairing page
 can offer it as a download.
 
-⚠️ Builds are signed with the **debug key**. That is fine for installing on
-your own phone and wrong for handing to anyone else — a release key has to be
-decided before this is distributed.
+Builds are signed with the release key when `RIPLOXSEND_KEYSTORE` and
+`RIPLOXSEND_KEYSTORE_PASS` are set, and with the debug key otherwise — the build
+says which. A debug-signed copy cannot update a release-signed one.

@@ -1,10 +1,11 @@
 # Build Riplox Send.
 #
-# Straight through the SDK tools rather than Gradle. The app is four classes
-# and one layout with no libraries at all, and the Android Gradle Plugin would
-# pull several hundred megabytes of Maven to produce the same APK.
+# Straight through the SDK tools rather than Gradle. The app is a handful of
+# classes and one library - ZXing core, for the pairing QR scanner, checked in
+# under libs\ - and the Android Gradle Plugin would pull several hundred
+# megabytes of Maven to produce the same APK.
 #
-# aapt2 -> javac -> d8 -> zip -> zipalign -> apksigner.
+# aapt2 -> javac -> R8 -> zip -> zipalign -> apksigner.
 
 $ErrorActionPreference = "Stop"
 
@@ -46,6 +47,9 @@ $ns = "http://schemas.android.com/apk/res/android"
 $versionName = $manifest.manifest.GetAttribute("versionName", $ns)
 $versionCode = $manifest.manifest.GetAttribute("versionCode", $ns)
 if (-not $versionName -or -not $versionCode) { throw "no version in AndroidManifest.xml" }
+
+$libs = "$root\libs\zxing-core-3.5.3.jar"
+if (-not (Test-Path $libs)) { throw "libs\zxing-core-3.5.3.jar is missing" }
 
 $work = "$root\build\_work"
 $out  = "$root\dist"
@@ -117,6 +121,7 @@ Step "aapt2 link"
     --manifest "$root\AndroidManifest.xml" `
     -R "$work\res.zip" `
     --java "$work\gen" `
+    --proguard "$work\aapt-rules.pro" `
     --min-sdk-version 24 `
     --target-sdk-version 35 `
     --auto-add-overlay
@@ -132,18 +137,32 @@ $sources += (Get-ChildItem "$root\java" -Recurse -Filter *.java | ForEach-Object
 $sources += (Get-ChildItem "$work\gen" -Recurse -Filter R.java | ForEach-Object { $_.FullName })
 Write-ArgFile "$work\sources.txt" $sources
 & "$jdk\bin\javac.exe" -nowarn -source 8 -target 8 -encoding UTF-8 `
-    -classpath $plat -d "$work\classes" "@$work\sources.txt" 2>&1 |
+    -classpath "$plat;$libs" -d "$work\classes" "@$work\sources.txt" 2>&1 |
     Where-Object { $_ -notmatch "bootstrap class path|source value 8|target value 8|deprecat" }
 $classCount = (Get-ChildItem "$work\classes" -Recurse -Filter *.class).Count
 Write-Output ("compiled " + $classCount + " classes")
 if ($classCount -lt 5) { throw "javac produced almost nothing - look at the output above" }
 
-Step "d8"
-# Handed a jar rather than a list of class files. d8's argument files are read
-# raw - it does not strip the quotes javac requires - so the two tools want
-# opposite things. A jar sidesteps the argument file entirely.
+Step "r8"
+# Handed a jar rather than a list of class files. The dexer's argument files
+# are read raw - it does not strip the quotes javac requires - so the two tools
+# want opposite things. A jar sidesteps the argument file entirely.
+#
+# R8 rather than plain d8 because of ZXing: dexed whole it is several hundred
+# KB, nearly all of it barcode formats this app never reads. R8 keeps only
+# what the QR reader reaches. This app's own classes are kept whole and
+# nothing is renamed - it is open source, and a stack trace should read as
+# the code does.
 & "$jdk\bin\jar.exe" cf "$work\classes.jar" -C "$work\classes" .
-& "$tools\d8.bat" --release --min-api 24 --lib $plat --output "$work\dex" "$work\classes.jar"
+[System.IO.File]::WriteAllLines("$work\rules.pro", @(
+    "-dontobfuscate",
+    "-keep class com.xniperbuilds.sendtoriplox.** { *; }",
+    "-include `"$($work -replace '\\', '/')/aapt-rules.pro`""
+), (New-Object System.Text.UTF8Encoding $false))
+& "$jdk\bin\java.exe" -cp "$tools\lib\d8.jar" com.android.tools.r8.R8 `
+    --release --min-api 24 --lib $plat --pg-conf "$work\rules.pro" `
+    --output "$work\dex" "$work\classes.jar" $libs
+if (-not (Test-Path "$work\dex\classes.dex")) { throw "R8 produced no dex - see the output above" }
 Write-Output ("dex: " + [math]::Round((Get-Item "$work\dex\classes.dex").Length / 1KB, 1) + " KB")
 
 Step "package"

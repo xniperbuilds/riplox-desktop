@@ -15,9 +15,9 @@ import org.json.JSONObject;
 /**
  * Pairing, on its own screen because it happens once.
  *
- * By pasted code rather than by camera: the desktop already offers "Copy
- * code", and a QR reader would mean a camera permission and a scanning
- * library many times the size of everything else in this app.
+ * By scanning the QR code on the PC's screen (ScanActivity), or by pasting
+ * the code from "Copy code" - the paste box stays, because a camera is not
+ * always an option.
  *
  * The phone generates its own key and sends it inside a message sealed with
  * the invite's key, so the code is spent the moment it is used - anyone who
@@ -52,6 +52,14 @@ public class PairActivity extends Activity {
             }
         });
 
+        findViewById(R.id.scan).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivityForResult(
+                        new android.content.Intent(PairActivity.this, ScanActivity.class), SCAN);
+            }
+        });
+
         forgetButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -66,6 +74,21 @@ public class PairActivity extends Activity {
 
         paint();
         fromLink(getIntent());
+    }
+
+    private static final int SCAN = 12;
+
+    @Override
+    protected void onActivityResult(int request, int result, android.content.Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != SCAN || result != RESULT_OK || data == null) {
+            return;
+        }
+        String code = data.getStringExtra(ScanActivity.EXTRA_CODE);
+        if (code != null && code.length() > 0) {
+            codeBox.setText(code);
+            pair(code.trim());
+        }
     }
 
     @Override
