@@ -562,6 +562,20 @@
         request. Nothing is fetched from any of these until you pick and press
         RIP.</p>
     </div>
+
+    <!-- Last in the section on purpose: anything that was read from a link
+         opens above it, so this never stands between a link and its video. -->
+    <div class="phone-row reveal" style="--d:160ms">
+      <span class="phone-row-text">On Google Play</span>
+      {% for item in play_apps %}
+      <button type="button" class="phone-app" data-play="{{ item.url }}"
+              title="Open {{ item.name }} on Google Play">
+        <img src="{{ url_for('static', filename=item.icon) }}" alt="" width="24" height="24">
+        <span>{{ item.name }}</span>
+      </button>
+      {% endfor %}
+      <button type="button" class="link-quiet phone-row-qr" id="phoneAppsOpen">Scan with your phone</button>
+    </div>
   </section>
 
   <!-- ============================= QUEUE ============================= -->
@@ -2039,6 +2053,31 @@
       <span class="fr-note">Everything here can be changed later, in Settings.</span>
       <button class="ghost" id="frSkip">Skip</button>
       <button class="primary" id="frDone">Start using Riplox</button>
+    </div>
+  </div>
+</div>
+
+<!-- Our apps on Google Play. Opens by itself once, after any other opening
+     window has been answered, and from the row on the first screen after
+     that. The codes are drawn here, on this PC: nothing is fetched. -->
+<div class="scrim" id="phoneApps" hidden>
+  <div class="dlg dlg-phone" role="dialog" aria-modal="true"
+       aria-labelledby="phoneAppsTitle">
+    <button type="button" class="dlg-x" id="phoneAppsClose" aria-label="Close">&times;</button>
+    <h3 id="phoneAppsTitle">Riplox is on your phone too</h3>
+    <p class="dlg-msg">Free on Google Play. Scan a code with your phone&rsquo;s camera.</p>
+    <div class="phone-pair">
+      {% for item in play_apps %}
+      <div class="phone-one">
+        <div class="phone-name">
+          <img src="{{ url_for('static', filename=item.icon) }}" alt="" width="40" height="40">
+          <b>{{ item.name }}</b>
+        </div>
+        <div class="qr" role="img" aria-label="QR code for {{ item.name }} on Google Play">{{ item.svg | safe }}</div>
+        <p>{{ item.note }}</p>
+        <button type="button" class="ghost" data-play="{{ item.url }}">Open Google Play</button>
+      </div>
+      {% endfor %}
     </div>
   </div>
 </div>

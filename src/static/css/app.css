@@ -2249,6 +2249,68 @@ button { font-family: var(--body); }
 }
 .dlg-foot button { min-width: 120px; }
 
+/* --- our apps on Google Play --------------------------------------------- */
+
+/* The first screen's row: a hairline and two names, not a banner. */
+.phone-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 34px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+.phone-row-text { margin-right: 4px; }
+.phone-row-qr { margin-left: auto; font-size: 12.5px; }
+.phone-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color .18s, background .18s;
+}
+.phone-app:hover { border-color: var(--line-mid); background: var(--hover); }
+.phone-app:focus-visible,
+.dlg-phone button:focus-visible { outline: 2px solid var(--cyan-ink); outline-offset: 2px; }
+.phone-app img { border-radius: 6px; }
+
+.dlg-phone { position: relative; }
+.dlg-phone h3 { margin-bottom: 6px; padding-right: 30px; font-size: 20px; }
+.dlg-phone .dlg-msg { margin: 0 0 22px; }
+.phone-pair { display: grid; grid-template-columns: 1fr 1fr; }
+.phone-one {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+.phone-one + .phone-one { padding-left: 24px; border-left: 1px solid var(--line); }
+.phone-name { display: flex; align-items: center; gap: 11px; }
+.phone-name img { flex: none; border-radius: 10px; }
+.phone-name b { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.phone-one p {
+  flex: 1;
+  margin: 0;
+  padding-right: 20px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+@media (max-width: 560px) {
+  .phone-pair { grid-template-columns: 1fr; gap: 24px; }
+  .phone-one + .phone-one { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+
 /* --- settings: eight rows, not thirty ------------------------------------ */
 
 .set-lede {

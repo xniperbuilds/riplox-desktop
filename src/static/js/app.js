@@ -137,7 +137,7 @@
         if (helper && "potoken" in res.settings) {
           helper.classList.toggle("on", !!res.settings.potoken);
         }
-      });
+      }).then(offerPhoneApps);
     }
 
     $("newDefaultsApply").addEventListener("click", function () {
@@ -6101,8 +6101,8 @@
 
     function done() {
       $("firstRun").hidden = true;
-      saveSetting({ first_run_done: true });
       $("urlInput").focus();
+      saveSetting({ first_run_done: true }).then(offerPhoneApps);
     }
     $("frDone").addEventListener("click", done);
     $("frSkip").addEventListener("click", done);
@@ -6111,7 +6111,48 @@
   }
   firstRun();
 
+  /* -------------------------------------------------- our Google Play apps */
+  /* By itself exactly once, and never on top of another opening window: the
+     welcome and the new-settings offer each call this again when answered. */
+
+  var phoneAppsShown = !!settings.phone_apps_shown;
+
+  function openPhoneApps() {
+    $("phoneApps").hidden = false;
+    $("phoneAppsClose").focus();
+  }
+  function closePhoneApps() {
+    $("phoneApps").hidden = true;
+    $("urlInput").focus();
+  }
+  function offerPhoneApps() {
+    if (phoneAppsShown) return;
+    if (!$("firstRun").hidden || !$("newDefaults").hidden) return;
+    phoneAppsShown = true;
+    openPhoneApps();
+    // Written when it is shown, not when it is closed: shutting the whole app
+    // with this still open is an answer too.
+    saveSetting({ phone_apps_shown: true });
+  }
+
+  $("phoneAppsOpen").addEventListener("click", openPhoneApps);
+  $("phoneAppsClose").addEventListener("click", closePhoneApps);
+  $("phoneApps").addEventListener("click", function (e) {
+    if (e.target === $("phoneApps")) closePhoneApps();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("phoneApps").hidden) closePhoneApps();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-play]"), function (btn) {
+    btn.addEventListener("click", function () {
+      api("/api/open-url", { url: btn.getAttribute("data-play") }).then(function (res) {
+        if (!res.ok) toast("Could not open the browser.", "bad");
+      });
+    });
+  });
+
   $("urlInput").focus();
+  offerPhoneApps();
   pollJobs();
 
   // The Watch badge has to be right on every screen, not only its own. A check

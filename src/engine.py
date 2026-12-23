@@ -478,6 +478,10 @@ DEFAULT_SETTINGS = {
     # answered: asked once is asked, and a window that comes back every launch
     # is a window people learn to close without reading.
     "settings_offer_done": False,
+    # Whether the phone apps have been shown in a window. Shown once, on the
+    # first launch that has it - new install or upgrade - and after that they
+    # stay as one row on the first screen.
+    "phone_apps_shown": False,
     "default_quality": "best",
     # Two at once, not four: a home line shared between four downloads makes
     # all four slow and none of them finish, and YouTube notices the fifth.
@@ -2188,10 +2192,24 @@ _UPDATE_GAP = 24 * 3600
 STORE_PAGE = ("https://chromewebstore.google.com/detail/"
               "riplox-%E2%80%94-send-to-your-dow/hacbllnggmnnajhobdgcklhdmaoddnnh")
 
+# Our apps on Google Play. One list: the window, the row on the first screen,
+# the QR codes and the allowlist below all read it.
+PLAY_APPS = (
+    {"name": "Riplox: Video Saver",
+     "note": "Share a video to it and it lands on your phone.",
+     "icon": "img/play-video-saver.png",
+     "url": "https://play.google.com/store/apps/details?id=com.xniperbuilds.riploxtt"},
+    {"name": "Riplox IG",
+     "note": "The same thing, made for Instagram.",
+     "icon": "img/play-riplox-ig.png",
+     "url": "https://play.google.com/store/apps/details?id=com.xniperbuilds.riploxig"},
+)
+
 # The only addresses Riplox will ever hand to the real browser. An allowlist
 # rather than a check on the string, so a page that talked its way past the
 # token still cannot use the app as a launcher for anything it likes.
-OPENABLE = (RELEASES_PAGE, HOME_PAGE, ISSUES_PAGE, STORE_PAGE)
+OPENABLE = (RELEASES_PAGE, HOME_PAGE, ISSUES_PAGE, STORE_PAGE,
+            *(app["url"] for app in PLAY_APPS))
 
 
 def _version_tuple(text: str) -> tuple:

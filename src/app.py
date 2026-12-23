@@ -153,7 +153,20 @@ def index():
         # One copy of the listing address. The rail's button reads this rather
         # than carrying its own, so the id cannot drift between them.
         store_url=STORE_URL,
+        play_apps=play_apps(),
     )
+
+
+def play_apps() -> list:
+    """Our Google Play apps, each with a QR code a phone can scan."""
+    out = []
+    for entry in engine.PLAY_APPS:
+        try:
+            code = sharing.qr_svg(entry["url"])
+        except Exception:
+            code = ""       # the button still works, and the page must open
+        out.append({**entry, "svg": code})
+    return out
 
 
 def whats_new() -> list:
